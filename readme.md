@@ -41,18 +41,37 @@ AutoModelForCausalLM.from_pretrained('Qwen/Qwen3-0.6B', cache_dir='./cache')
 
 ### 1.4 Configure integrations
 
+#### Slack
+
+1. Go to [https://api.slack.com/apps](https://api.slack.com/apps) → **Create New App** → **From scratch**
+2. Under **Add features and functionality**, select **Incoming Webhooks** → toggle on
+3. Click **Add New Webhook to Workspace** → choose a channel → **Allow**
+4. Copy the webhook URL (`https://hooks.slack.com/services/T.../B.../xxx`)
+
 ```bash
-# Slack — val metrics and captions pushed to your channel
 export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/T.../B.../xxx"
+```
 
-# Obsidian — live experiment notes written to your vault
-export OBSIDIAN_VAULT_PATH="/path/to/your/vault"
+The `SlackNotificationCallback` will then post `val_loss`, `train_loss`, and generated captions to that channel at every validation epoch.
 
-# Anthropic API — required for multi-agent report generation
-export ANTHROPIC_API_KEY="sk-ant-..."
+#### Obsidian
 
-# Or set all at once:
-source scripts/setup_env.sh
+Experiment notes are written to a **separate git repo** that syncs with the Obsidian app via the [Obsidian Git](https://github.com/denolehov/obsidian-git) plugin.
+
+```bash
+# 1. Clone your Obsidian sync repo (or create a new one)
+git clone https://github.com/<your-username>/obsidian-sync /workspace/obsidian-sync
+
+# 2. Point the env var to it
+export OBSIDIAN_VAULT_PATH="/workspace/obsidian-sync"
+```
+
+On your local machine, open `/workspace/obsidian-sync` as an Obsidian vault and enable the Git plugin for automatic pulls. The callback commits and pushes a `.md` note under `experiments/` after every validation epoch.
+
+#### All at once
+
+```bash
+source scripts/setup_env.sh   # sets SLACK_WEBHOOK_URL + OBSIDIAN_VAULT_PATH + ANTHROPIC_API_KEY
 ```
 
 ### 1.5 Verify

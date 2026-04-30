@@ -67,7 +67,7 @@ metrics:
 # ── Report ───────────────────────────────────────────────────────────────────
 report:
   output_note: conditioning_comparison_report
-  vault_path: ./obsidian_vault
+  vault_path: /workspace/obsidian-sync
   include_ascii_curves: true
   include_captions: true
   num_caption_samples: 3

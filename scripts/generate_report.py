@@ -34,6 +34,16 @@ def load_sweep_config():
         return yaml.safe_load(f)
 
 
+def get_model_name(exp: dict) -> str:
+    """Read model_name from the experiment's config file (may differ from sweep id)."""
+    config_path = ROOT / exp["config"]
+    if config_path.exists():
+        with open(config_path) as f:
+            cfg = yaml.safe_load(f)
+        return cfg.get("model_name", exp["id"])
+    return exp["id"]
+
+
 def parse_obsidian_metrics(note_path: Path) -> list[dict]:
     """Extract metric rows from the Training Metrics table in an Obsidian note."""
     if not note_path.exists():
@@ -337,7 +347,7 @@ def generate_report(sweep_cfg: dict, results: dict, vault_path: Path) -> str:
 
 def git_push(vault_path: Path, note_path: Path):
     try:
-        subprocess.run(["git", "-C", str(vault_path), "add", str(note_path)],
+        subprocess.run(["git", "-C", str(vault_path), "add", str(note_path.resolve())],
                        check=True, capture_output=True)
         result = subprocess.run(["git", "-C", str(vault_path), "diff", "--cached", "--quiet"],
                                 capture_output=True)
@@ -367,11 +377,12 @@ def main():
     results = {}
     for exp in sweep_cfg["experiments"]:
         exp_id = exp["id"]
-        note_path = vault_path / "experiments" / f"{exp_id}.md"
+        model_name = get_model_name(exp)
+        note_path = vault_path / "experiments" / f"{model_name}.md"
 
         metrics = parse_obsidian_metrics(note_path)
-        samples = load_monitor_samples(exp_id, n=n_samples)
-        status  = load_exp_status(exp_id, vault_path)
+        samples = load_monitor_samples(model_name, n=n_samples)
+        status  = load_exp_status(model_name, vault_path)
 
         results[exp_id] = {
             "metrics": metrics,

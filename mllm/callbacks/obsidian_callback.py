@@ -38,7 +38,7 @@ class ObsidianLogCallback(Callback):
             log_every_n_epochs: Write metrics every N validation epochs.
         """
         super().__init__()
-        self.vault_path = vault_path or os.environ.get("OBSIDIAN_VAULT_PATH", "./obsidian_vault")
+        self.vault_path = vault_path or os.environ.get("OBSIDIAN_VAULT_PATH", "/workspace/obsidian-sync")
         self.experiment_name = experiment_name
         self.log_every_n_epochs = log_every_n_epochs
         self._note_path = os.path.join(self.vault_path, "experiments", f"{experiment_name}.md")
@@ -177,7 +177,7 @@ class ObsidianLogCallback(Callback):
             repo = self.vault_path
             now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             msg = f"[{self.experiment_name}] {status} — {now}"
-            subprocess.run(["git", "-C", repo, "add", self._note_path], check=True, capture_output=True)
+            subprocess.run(["git", "-C", repo, "add", os.path.abspath(self._note_path)], check=True, capture_output=True)
             result = subprocess.run(["git", "-C", repo, "diff", "--cached", "--quiet"], capture_output=True)
             if result.returncode != 0:  # there are staged changes
                 subprocess.run(["git", "-C", repo, "commit", "-m", msg], check=True, capture_output=True)
