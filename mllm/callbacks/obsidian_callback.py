@@ -47,6 +47,7 @@ class ObsidianLogCallback(Callback):
         self._epoch_count = 0
         self._config_snapshot: dict = {}
         self._start_time: str = ""
+        self._analysis_text: str = ""
 
     def on_train_start(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
         os.makedirs(os.path.dirname(self._note_path), exist_ok=True)
@@ -56,6 +57,7 @@ class ObsidianLogCallback(Callback):
             "model_path": cfg.model_path,
             "audio_encoder": cfg.audio_encoder_type,
             "adapter": cfg.adapter_type,
+            "conditioning_type": getattr(cfg, "conditioning_type", "prefix"),
             "lora_rank": cfg.lora_rank,
             "precision": cfg.precision,
             "max_steps": trainer.max_steps,
