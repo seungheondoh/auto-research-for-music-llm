@@ -1,0 +1,60 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Bash(python *)",
+      "Bash(pip *)",
+      "Bash(uv *)",
+      "Bash(git *)",
+      "Bash(bash scripts/*)",
+      "Bash(source scripts/*)",
+      "Bash(ls *)",
+      "Bash(find *)",
+      "Bash(grep *)",
+      "Bash(cat *)",
+      "Bash(tail *)",
+      "Bash(head *)",
+      "Bash(mkdir *)",
+      "Bash(chmod *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(echo *)",
+      "Bash(tensorboard *)",
+      "Bash(jq *)",
+      "Bash(ps *)",
+      "Bash(kill *)",
+      "Bash(pkill *)",
+      "Bash(nohup *)",
+      "Bash(wc *)",
+      "Bash(sed *)",
+      "Bash(awk *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(sudo rm *)",
+      "Bash(rmdir *)",
+      "Bash(: > *)",
+      "Bash(dd *)",
+      "Bash(mkfs *)",
+      "Bash(shred *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(*train.py*)",
+            "command": "jq -r '.tool_input.command' | grep -q 'train.py' && echo '{\"systemMessage\": \"Training started! Monitor your run:\\n  Obsidian note: ${OBSIDIAN_VAULT_PATH:-./obsidian_vault}/experiments/default.md\\n  TensorBoard:   tensorboard --logdir ./exp/llm/\"}' || true",
+            "statusMessage": "Checking for training run..."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+name: conditioning_comparison
+description: >
+  Ablation study comparing three audio conditioning strategies for music captioning.
+  Backbone (Qwen3-0.6B + LoRA r=128 + MLP adapter) is held constant across all runs.
+date: 2026-04-29
+steps: 1000
+
+# ── Shared backbone ──────────────────────────────────────────────────────────
+backbone:
+  llm: Qwen/Qwen3-0.6B
+  audio_encoder: mel_spectrogram
+  adapter: mlp
+  adapter_config:
+    i_dim: 128      # mel_spec n_mels
+    o_dim: 1024     # Qwen3-0.6B hidden size
+  lora_rank: 128
+  optimizer: AdamW
+  lr: 5.0e-5
+  warmup_steps: 0
+  dataset: song_describer
+  train_samples: 1000
+  val_samples: 106
+  batch_size: 4
+
+# ── Experiments ──────────────────────────────────────────────────────────────
+experiments:
+  - id: prefix
+    config: config/default.yaml
+    conditioning_type: prefix
+    description: >
+      Audio tokens prepended to the text token sequence.
+      LLM self-attention processes audio and text jointly.
+    extra_params: none
+    hypothesis: >
+      Simplest fusion. Strong when the model has enough capacity to learn
+      audio-text alignment within self-attention.
+
+  - id: cross_attn
+    config: config/cross_attn.yaml
+    conditioning_type: cross_attn
+    description: >
+      Per-layer cross-attention: text hidden states attend to audio feature sequence.
+      Adds CrossAttentionLayer at every decoder layer (28 total).
+    extra_params: CrossAttentionLayer x28
+    hypothesis: >
+      Best for temporally fine-grained descriptions (rhythm, melodic phrases)
+      at the cost of more parameters and training time.
+
+  - id: adaLN
+    config: config/adaLN.yaml
+    conditioning_type: adaLN
+    description: >
+      Mean-pooled audio vector modulates each RMSNorm via learned scale/shift.
+      Adds AdaLNLayer at every decoder layer (28 total).
+    extra_params: AdaLNLayer x28 (2 linear layers each)
+    hypothesis: >
+      Best when global audio statistics (timbre, mood, genre) matter more
+      than temporal alignment. Lighter inference than cross_attn.
+
+# ── Metrics ──────────────────────────────────────────────────────────────────
+metrics:
+  primary: val_loss
+  secondary:
+    - train_loss
+    - generated_caption_quality
+
+# ── Report ───────────────────────────────────────────────────────────────────
+report:
+  output_note: conditioning_comparison_report
+  vault_path: ./obsidian_vault
+  include_ascii_curves: true
+  include_captions: true
+  num_caption_samples: 3

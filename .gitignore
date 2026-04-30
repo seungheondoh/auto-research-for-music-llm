@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg-link
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Distribution / packaging
+mllm.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Type checking
+.mypy_cache/
+.ruff_cache/
+
+# Environment / secrets
+.env
+.env.*
+scripts/setup_env.sh
+
+# ML experiment outputs
+exp/
+cache/
+data/
+wandb/
+
+# Obsidian vault (auto-generated)
+obsidian_vault/
+
+# Checkpoints
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+
+# TensorBoard logs
+lightning_logs/
+tb_logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+
+cache
+.venv
+data
+exp
+uv.lock
